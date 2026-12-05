@@ -84,6 +84,7 @@ class PeminjamanController extends Controller
             $lockedPeminjaman->update([
                 'status' => 'dikembalikan',
                 'tanggal_kembali' => today(),
+                'denda' => $lockedPeminjaman->dendaTerlambat(),
             ]);
             $buku->increment('stok');
 

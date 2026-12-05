@@ -94,6 +94,7 @@ class UserLoanController extends Controller
             $locked->update([
                 'status' => 'dikembalikan',
                 'tanggal_kembali' => today(),
+                'denda' => $locked->dendaTerlambat(),
             ]);
 
             $buku->increment('stok');

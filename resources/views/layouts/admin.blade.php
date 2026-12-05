@@ -17,6 +17,7 @@
             <span class="text-[11px] font-semibold uppercase tracking-[0.25em]">Admin</span>
             <nav class="flex items-center gap-3 text-[11px] md:gap-5 md:text-xs">
                 <a href="{{ route('dashboard') }}" class="hover:text-white">Lihat Katalog</a>
+                <a href="{{ route('admin.reports.loans') }}" class="hover:text-white">Laporan Peminjaman</a>
                 <span class="hidden max-w-32 truncate text-slate-400 sm:inline">{{ auth()->user()->fullname ?? '' }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

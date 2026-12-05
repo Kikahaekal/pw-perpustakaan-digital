@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BukuController;
 use App\Http\Controllers\DashboardController;
@@ -49,6 +50,9 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/reports/loans', [AdminReportController::class, 'index'])->name('reports.loans');
+    Route::get('/reports/loans/export/excel', [AdminReportController::class, 'exportExcel'])->name('reports.loans.excel');
+    Route::get('/reports/loans/export/pdf', [AdminReportController::class, 'exportPdf'])->name('reports.loans.pdf');
     Route::post('/books', [AdminBookController::class, 'store'])->name('books.store');
     Route::put('/books/{buku}', [AdminBookController::class, 'update'])->name('books.update');
     Route::delete('/books/{buku}', [AdminBookController::class, 'destroy'])->name('books.destroy');

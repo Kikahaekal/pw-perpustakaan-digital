@@ -89,11 +89,22 @@
                     @endif
                 </p>
             </div>
-            <button type="button" data-open-add
-                class="flex items-center gap-1.5 rounded bg-[#22c55e] px-4 py-2 text-sm font-semibold text-white shadow hover:bg-[#16a34a]"
-                title="Tambah buku baru">
-                <span class="text-base leading-none">+</span> Tambah Buku
-            </button>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.reports.loans') }}"
+                    class="flex items-center gap-1.5 rounded bg-[#2f4bd7] px-4 py-2 text-sm font-semibold text-white shadow hover:bg-[#2540bd]"
+                    title="Buka laporan peminjaman & tunggakan">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16v16H4z" stroke-linejoin="round"/>
+                        <path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round"/>
+                    </svg>
+                    Laporan Peminjaman
+                </a>
+                <button type="button" data-open-add
+                    class="flex items-center gap-1.5 rounded bg-[#22c55e] px-4 py-2 text-sm font-semibold text-white shadow hover:bg-[#16a34a]"
+                    title="Tambah buku baru">
+                    <span class="text-base leading-none">+</span> Tambah Buku
+                </button>
+            </div>
         </div>
 
         <div class="mt-4 overflow-x-auto rounded-lg ring-1 ring-white/10">
