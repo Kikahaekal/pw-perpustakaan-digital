@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Register — NEVERMORE')
+@section('title', 'Register — BOOKLET')
 
 @section('content')
     @if ($errors->any())

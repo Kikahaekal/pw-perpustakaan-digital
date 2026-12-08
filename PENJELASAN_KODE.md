@@ -1,4 +1,4 @@
-# Naskah Penjelasan Kode — Perpustakaan Digital “NEVERMORE”
+# Naskah Penjelasan Kode — Perpustakaan Digital “BOOKLET”
 
 Dokumen ini menjelaskan isi setiap file penting pada proyek Laravel `pw-perpustakaan-digital`.
 
@@ -114,7 +114,7 @@ Model peminjaman.
 
 ### Seeders (`database/seeders`)
 - `KategoriSeeder.php` : buat 13 kategori contoh.
-- `BukuSeeder.php` : buat 10 buku contoh NEVERMORE + relasi kategori.
+- `BukuSeeder.php` : buat 10 buku contoh BOOKLET + relasi kategori.
 - `DatabaseSeeder.php` : panggil seeder kategori & buku, buat user & admin demo.
 
 ### Factories (`database/factories`)
@@ -128,8 +128,8 @@ Model peminjaman.
 
 ### Layouts
 - `layouts/app.blade.php` : layout umum (Tailwind via Vite/CDN).
-- `layouts/auth.blade.php` : layout login/register (logo NEVERMORE).
-- `layouts/nevermore.blade.php` : layout dashboard (header search + menu + sidebar).
+- `layouts/auth.blade.php` : layout login/register (logo BOOKLET).
+- `layouts/booklet.blade.php` : layout dashboard (header search + menu + sidebar).
 
 ### Auth
 - `auth/login.blade.php` : form login.

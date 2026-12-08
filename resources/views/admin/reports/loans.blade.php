@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Laporan Peminjaman & Tunggakan — NEVERMORE')
+@section('title', 'Laporan Peminjaman & Tunggakan — BOOKLET')
 
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-3">

@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 class KategoriSeeder extends Seeder
 {
     /**
-     * Kategori yang dipakai katalog NEVERMORE.
+     * Kategori yang dipakai katalog BOOKLET.
      *
      * @var list<string>
      */

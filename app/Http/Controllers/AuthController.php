@@ -66,21 +66,6 @@ class AuthController extends Controller
         return redirect()->route('dashboard');
     }
 
-    public function showForgot(): View
-    {
-        return view('auth.forgot');
-    }
-
-    public function sendResetLink(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'email' => ['required', 'string', 'max:255'],
-        ]);
-
-        // Tahap 1: frontend saja (belum kirim email) — tahap 2 sambungkan ke Password::sendResetLink().
-        return back()->with('status', 'Jika akun terdaftar, link reset sudah dikirim (demo tahap 1).');
-    }
-
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();

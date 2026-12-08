@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BookFlag;
 use App\Models\Buku;
 use App\Models\Peminjaman;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -34,6 +36,7 @@ class DashboardController extends Controller
 
         $buku = Buku::query()
             ->with('kategoris')
+            ->withCount('flags')
             ->when($q !== '', fn ($builder) => $builder->where(function ($query) use ($q) {
                 $query->where('judul', 'like', "%{$q}%")
                     ->orWhere('pengarang', 'like', "%{$q}%");
@@ -42,17 +45,29 @@ class DashboardController extends Controller
             ->limit($q !== '' ? 20 : 10)
             ->get();
 
+        $flags = BookFlag::query()
+            ->with(['buku:id,judul', 'user:id,fullname'])
+            ->latest()
+            ->limit(20)
+            ->get();
+
         return view('admin.dashboard', [
             'q' => $q,
             'range' => $range,
             'books' => $buku,
+            'flags' => $flags,
             'stats' => [
                 'titles' => Buku::query()->count(),
-                'readers' => Peminjaman::query()->distinct()->count('user_id'),
+                'readers' => Peminjaman::query()
+                    ->where('status', 'dipinjam')
+                    ->distinct()
+                    ->count('user_id'),
+                'registered_readers' => User::query()->where('role', 'user')->count(),
                 'monthly_loans' => Peminjaman::query()
                     ->whereBetween('tanggal_pinjam', [now()->startOfMonth(), now()->endOfMonth()])
                     ->count(),
-                'flagged' => Buku::query()->where('stok', 0)->count(),
+                'flagged' => BookFlag::query()->count(),
+                'flagged_books' => Buku::query()->whereHas('flags')->count(),
             ],
             'activeUsersChart' => [
                 'labels' => $bulan->map(fn (Carbon $tanggal): string => $tanggal->format('M'))->all(),

@@ -1,6 +1,6 @@
-@extends('layouts.nevermore')
+@extends('layouts.booklet')
 
-@section('title', $book['judul'].' — NEVERMORE')
+@section('title', $book['judul'].' — BOOKLET')
 
 @section('content')
     {{-- ===== Detail buku (sesuai Figma) ===== --}}
@@ -80,14 +80,50 @@
                             Stok Buku Habis
                         </button>
                     @endif
+
+                    @if ($book['has_pdf'])
+                        <a href="{{ route('books.read', $book['id']) }}"
+                            class="rounded bg-emerald-500 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-600">
+                            Baca Buku
+                        </a>
+                    @else
+                        <button disabled class="cursor-not-allowed rounded bg-slate-700 px-5 py-2 text-sm font-bold text-slate-400">
+                            PDF Belum Tersedia
+                        </button>
+                    @endif
                 </div>
 
-                <form method="POST" action="{{ route('books.favorite', $book['id']) }}" class="mt-10">
-                    @csrf
-                    <button class="bg-[#2f4bd7] px-5 py-2 text-lg font-bold hover:bg-[#2540bd]">
-                        {{ ($book['is_favorit'] ?? false) ? '❤️' : '🤍' }} Favorite ({{ $book['favorit'] + (($book['is_favorit'] ?? false) ? 1 : 0) }})
-                    </button>
-                </form>
+                <div class="mt-10 flex flex-wrap items-center gap-2">
+                    <form method="POST" action="{{ route('books.favorite', $book['id']) }}">
+                        @csrf
+                        <button class="inline-flex items-center gap-2 rounded bg-[#2f4bd7] px-5 py-2 text-sm font-bold text-white hover:bg-[#2540bd]">
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor">
+                                <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.1-6.46-4.69-4.58 6.49-.94L12 2.5z"/>
+                            </svg>
+                            Favorite ({{ $book['favorit'] + (($book['is_favorit'] ?? false) ? 1 : 0) }})
+                        </button>
+                    </form>
+
+                    <form method="POST" action="{{ route('books.flag', $book['id']) }}"
+                        onsubmit="return confirm('{{ $book['is_flagged'] ? 'Hapus flag konten buku ini?' : 'Tandai buku ini sebagai konten bermasalah?' }}')">
+                        @csrf
+                        <button type="submit"
+                            title="{{ $book['is_flagged'] ? 'Hapus flag konten' : 'Flag konten bermasalah' }}"
+                            aria-label="{{ $book['is_flagged'] ? 'Hapus flag konten' : 'Flag konten bermasalah' }}"
+                            class="flex h-10 w-10 items-center justify-center rounded-md border transition {{ $book['is_flagged'] ? 'border-red-300 bg-red-600 text-white hover:bg-red-700' : 'border-red-400/50 bg-red-500/10 text-red-300 hover:bg-red-500/20' }}">
+                            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 21V4" stroke-linecap="round"/>
+                                <path d="M5 4h11l-2 4 2 4H5" stroke-linejoin="round"/>
+                                <path d="M18 14v4" stroke-linecap="round"/>
+                                <circle cx="18" cy="21" r="1" fill="currentColor" stroke="none"/>
+                            </svg>
+                        </button>
+                    </form>
+
+                    @if ($book['is_flagged'])
+                        <span class="text-xs font-semibold text-red-300">Konten sudah di-flag</span>
+                    @endif
+                </div>
             </div>
         </div>
     </section>

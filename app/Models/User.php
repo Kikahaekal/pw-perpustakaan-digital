@@ -38,4 +38,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Peminjaman::class);
     }
+
+    /**
+     * @return HasMany<BookFlag, $this>
+     */
+    public function bookFlags(): HasMany
+    {
+        return $this->hasMany(BookFlag::class);
+    }
 }

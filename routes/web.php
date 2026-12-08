@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookReaderController;
 use App\Http\Controllers\BukuController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KategoriController;
@@ -26,14 +27,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
-    Route::get('/forgot-password', [AuthController::class, 'showForgot'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/books/{id}', [DashboardController::class, 'show'])->name('books.show');
+    Route::get('/books/{buku}/read', [BookReaderController::class, 'show'])->name('books.read');
+    Route::get('/books/{buku}/pdf', [BookReaderController::class, 'stream'])->name('books.pdf');
     Route::post('/books/{id}/favorite', [DashboardController::class, 'toggleFavorite'])->name('books.favorite');
+    Route::post('/books/{id}/flag', [DashboardController::class, 'toggleFlag'])->name('books.flag');
 
     Route::get('/peminjaman', [UserLoanController::class, 'index'])->name('loans.index');
     Route::post('/books/{buku}/pinjam', [UserLoanController::class, 'store'])->name('loans.store');

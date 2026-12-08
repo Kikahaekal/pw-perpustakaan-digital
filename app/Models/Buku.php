@@ -34,6 +34,7 @@ class Buku extends Model
         'inisial',
         'cover',
         'cover_image',
+        'pdf_file',
         'seksi',
         'pengarang',
         'penerbit',
@@ -59,6 +60,14 @@ class Buku extends Model
     public function peminjamans(): HasMany
     {
         return $this->hasMany(Peminjaman::class);
+    }
+
+    /**
+     * @return HasMany<BookFlag, $this>
+     */
+    public function flags(): HasMany
+    {
+        return $this->hasMany(BookFlag::class);
     }
 
     /**

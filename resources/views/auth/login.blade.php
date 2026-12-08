@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Login — NEVERMORE')
+@section('title', 'Login — BOOKLET')
 
 @section('content')
     @if ($errors->any())
@@ -19,5 +19,4 @@
         <button class="mt-12 h-16 w-full rounded bg-[#4a7bff] text-2xl font-bold text-white hover:bg-[#3a6bef]">Login</button>
     </form>
     <p class="mt-3 text-center text-base font-bold text-[#1e3a8a]">Don't have an account? <a href="{{ route('register') }}" class="text-[#4a7bff]">Register</a></p>
-    <p class="text-center text-base font-bold text-[#1e3a8a]">Forgot your password? <a href="{{ route('password.request') }}" class="text-[#4a7bff]">Reset Password</a></p>
 @endsection

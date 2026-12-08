@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'NEVERMORE')</title>
+    <title>@yield('title', 'BOOKLET')</title>
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else
@@ -12,13 +12,13 @@
 </head>
 <body class="min-h-screen bg-white font-sans text-slate-800 antialiased">
     <main class="mx-auto flex min-h-screen w-full max-w-lg flex-col items-center px-6 py-10">
-        {{-- Logo NEVERMORE melengkung + ikon buku (sesuai Figma) --}}
+        {{-- Logo BOOKLET melengkung + ikon buku (sesuai Figma) --}}
         <svg viewBox="0 0 300 70" class="w-64">
             <defs>
                 <path id="arc" d="M 30 60 Q 150 -10 270 60" fill="none"/>
             </defs>
             <text font-size="30" font-weight="800" fill="#2743a6" letter-spacing="2">
-                <textPath href="#arc" startOffset="50%" text-anchor="middle">NEVERMORE</textPath>
+                <textPath href="#arc" startOffset="50%" text-anchor="middle">BOOKLET</textPath>
             </text>
         </svg>
         <svg viewBox="0 0 96 72" class="mt-1 h-28 w-36" fill="none" stroke="#2743a6" stroke-width="5">

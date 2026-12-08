@@ -13,6 +13,7 @@
             <input type="hidden" name="_method" id="bookFormMethod" value="POST">
             <input type="hidden" name="_form" id="bookFormMode" value="create">
             <input type="hidden" name="_book_id" id="bookFormId" value="">
+            <input type="hidden" name="_submission_token" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
 
             <div>
                 <label for="judul" class="mb-1 block text-sm font-semibold">Book Title</label>
@@ -81,6 +82,18 @@
             </details>
 
             <div>
+                <p class="mb-1 text-sm font-semibold">PDF Buku</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <label class="cursor-pointer rounded bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100">
+                        Upload PDF
+                        <input id="pdf_file" name="pdf_file" type="file" accept="application/pdf,.pdf" class="sr-only">
+                    </label>
+                    <span id="pdfFileName" class="min-w-0 flex-1 truncate text-[10px] text-white/70">No file chosen</span>
+                </div>
+                <p class="mt-1 text-[10px] text-white/60">Maks. 1 GB. File disimpan privat dan hanya bisa dibaca user yang sudah login.</p>
+            </div>
+
+            <div>
                 <p class="mb-1 text-sm font-semibold">Cover Image</p>
                 <div class="flex flex-wrap items-center gap-3">
                     <label class="cursor-pointer rounded bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100">
@@ -88,7 +101,7 @@
                         <input id="cover_image" name="cover_image" type="file" accept="image/*" class="sr-only">
                     </label>
                     <span id="coverFileName" class="min-w-0 flex-1 truncate text-[10px] text-white/70">No file chosen</span>
-                    <button type="submit" class="rounded bg-[#22c55e] px-6 py-1.5 text-sm font-bold text-white hover:bg-[#16a34a]">SAVE</button>
+                    <button id="bookSubmitButton" type="submit" class="rounded bg-[#22c55e] px-6 py-1.5 text-sm font-bold text-white hover:bg-[#16a34a]">SAVE</button>
                 </div>
             </div>
         </form>

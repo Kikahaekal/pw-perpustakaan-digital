@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 class BukuSeeder extends Seeder
 {
     /**
-     * Katalog contoh NEVERMORE (id, judul, pengarang, dst).
+     * Katalog contoh BOOKLET (id, judul, pengarang, dst).
      *
      * @var list<array<string, mixed>>
      */

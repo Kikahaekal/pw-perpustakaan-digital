@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Admin Dashboard — NEVERMORE')
+@section('title', 'Admin Dashboard — BOOKLET')
 
 @section('content')
     @if (session('status'))
@@ -30,9 +30,9 @@
     <div class="grid gap-4 lg:grid-cols-12">
         <div class="grid grid-cols-2 gap-3 lg:col-span-7">
             <x-admin.stat-card label="Total Titles" :value="number_format($stats['titles'], 0, ',', '.')" caption="Koleksi buku" />
-            <x-admin.stat-card label="Active Readers" :value="number_format($stats['readers'], 0, ',', '.')" caption="Peminjam terdaftar" />
+            <x-admin.stat-card label="Active Readers" :value="number_format($stats['readers'], 0, ',', '.')" :caption="'Aktif dari '.number_format($stats['registered_readers'], 0, ',', '.').' peminjam'" />
             <x-admin.stat-card label="Peminjaman Bulanan" :value="number_format($stats['monthly_loans'], 0, ',', '.')" caption="Bulan ini" />
-            <x-admin.stat-card label="Flagged Content" :value="number_format($stats['flagged'], 0, ',', '.')" caption="Stok habis" />
+            <x-admin.stat-card label="Flagged Content" :value="number_format($stats['flagged'], 0, ',', '.')" :caption="number_format($stats['flagged_books'], 0, ',', '.').' buku dilaporkan'" />
         </div>
 
         <section class="rounded-xl border border-white/10 bg-[#05070f] p-3 lg:col-span-5">
@@ -72,6 +72,69 @@
             </div>
         </section>
     </div>
+
+    {{-- ===== Flagged Content ===== --}}
+    <section class="mt-6 rounded-xl bg-[#0d1330] px-3 py-5 md:px-6 md:py-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="text-lg font-bold tracking-wide md:text-xl">Flagged Content</h2>
+                <p class="mt-1 text-[11px] text-slate-400 md:text-xs">
+                    {{ number_format($stats['flagged'], 0, ',', '.') }} laporan dari pengguna untuk
+                    {{ number_format($stats['flagged_books'], 0, ',', '.') }} buku.
+                </p>
+            </div>
+            <span class="rounded bg-red-500/15 px-3 py-1 text-[11px] font-semibold text-red-200 ring-1 ring-red-400/30">
+                Perlu ditinjau
+            </span>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-lg ring-1 ring-white/10">
+            <table class="w-full min-w-[720px] border-collapse text-left text-xs md:text-sm">
+                <thead class="bg-[#121a3d] text-[10px] uppercase tracking-wider text-slate-400 md:text-[11px]">
+                    <tr>
+                        <th class="w-14 border-b border-white/10 px-3 py-3 font-semibold">No</th>
+                        <th class="border-b border-white/10 px-3 py-3 font-semibold">Buku</th>
+                        <th class="border-b border-white/10 px-3 py-3 font-semibold">Pelapor</th>
+                        <th class="w-40 border-b border-white/10 px-3 py-3 font-semibold">Tanggal Flag</th>
+                        <th class="w-24 border-b border-white/10 px-3 py-3 text-center font-semibold">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5 bg-[#0a1029]">
+                    @forelse ($flags as $flag)
+                        <tr class="align-middle transition hover:bg-white/[0.03]">
+                            <td class="px-3 py-3 text-slate-400">{{ $loop->iteration }}</td>
+                            <td class="px-3 py-3">
+                                <p class="font-semibold text-white">{{ $flag->buku?->judul ?? 'Buku tidak ditemukan' }}</p>
+                                @if ($flag->buku)
+                                    <p class="mt-0.5 text-[10px] text-slate-400">#{{ $flag->buku->id }}</p>
+                                @endif
+                            </td>
+                            <td class="px-3 py-3 text-slate-300">{{ $flag->user?->fullname ?? 'User tidak ditemukan' }}</td>
+                            <td class="whitespace-nowrap px-3 py-3 text-slate-300">
+                                {{ $flag->created_at?->format('d/m/Y H:i') ?? '-' }}
+                            </td>
+                            <td class="px-3 py-3 text-center">
+                                @if ($flag->buku)
+                                    <a href="{{ route('books.show', $flag->buku->id) }}" target="_blank" rel="noopener"
+                                        class="rounded bg-[#2f4bd7] px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-[#2540bd]">
+                                        Lihat
+                                    </a>
+                                @else
+                                    <span class="text-slate-500">-</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-300">
+                                Belum ada konten yang di-flag oleh pengguna.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
 
     {{-- ===== Uploads History / hasil pencarian (tabel manajemen) ===== --}}
     <section class="mt-6 rounded-xl bg-[#0d1330] px-3 py-5 md:px-6 md:py-6">
@@ -138,7 +201,17 @@
                             </td>
 
                             <td class="max-w-64 px-3 py-3">
-                                <p class="font-semibold text-white">{{ $buku->judul }}</p>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <p class="font-semibold text-white">{{ $buku->judul }}</p>
+                                    @if ($buku->pdf_file)
+                                        <span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold text-emerald-200 ring-1 ring-emerald-400/30">PDF</span>
+                                    @endif
+                                    @if (($buku->flags_count ?? 0) > 0)
+                                        <span class="rounded bg-red-500/15 px-1.5 py-0.5 text-[9px] font-bold text-red-200 ring-1 ring-red-400/30">
+                                            FLAG {{ $buku->flags_count }}
+                                        </span>
+                                    @endif
+                                </div>
                                 @if ($buku->seksiLabel())
                                     <p class="mt-0.5 text-[10px] text-slate-400">{{ $buku->seksiLabel() }}</p>
                                 @endif
@@ -179,6 +252,7 @@
                                             'stok' => $buku->stok,
                                             'inisial' => $buku->inisial,
                                             'cover_image' => $buku->cover_image,
+                                            'pdf_file' => $buku->pdf_file,
                                         ]) }}"
                                         title="Edit {{ $buku->judul }}">
                                         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">

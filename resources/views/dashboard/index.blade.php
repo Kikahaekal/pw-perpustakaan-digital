@@ -1,6 +1,6 @@
-@extends('layouts.nevermore')
+@extends('layouts.booklet')
 
-@section('title', 'NEVERMORE — Home')
+@section('title', 'BOOKLET — Home')
 
 @section('content')
     @if ($q || $activeTag || $activeAuthor || $onlyFavorites)
@@ -86,11 +86,11 @@
         <section id="info" class="bg-[#0d1330] px-4 py-6 md:px-8">
             <x-section-title>Info</x-section-title>
             <p class="mx-auto mt-3 max-w-2xl text-center text-xs leading-relaxed text-slate-300">
-                NEVERMORE — Perpustakaan Digital kelompok Pemrograman Web.
-                Progres tahap 1: login, register, reset password, katalog (Popular Now, New Uploads, Random),
-                detail buku, filter tags/author, dan favorit (sesi).
+                BOOKLET — Perpustakaan Digital kelompok Pemrograman Web.
+                Progres tahap 1: login, register, katalog (Popular Now, New Uploads, Random),
+                detail buku, filter tags/author, favorit (sesi), dan baca PDF.
                 Tahap 2: katalog kini dibaca langsung dari database (tabel bukus & kategoris) lewat Eloquent.
-                Pinjam & kelola buku menyusul.
+                Admin dapat mengunggah cover dan file PDF buku.
             </p>
         </section>
     @endif

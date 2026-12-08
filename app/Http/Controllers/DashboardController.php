@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BookFlag;
 use App\Models\Buku;
 use App\Models\Kategori;
 use App\Models\Peminjaman;
@@ -43,9 +44,10 @@ class DashboardController extends Controller
      *
      * @param  array<int, int>  $favorites
      * @param  Collection<string, int>  $authorCounts
+     * @param  array<int, int>  $flaggedBookIds
      * @return array<string, mixed>
      */
-    private function present(Buku $buku, array $favorites, Collection $authorCounts): array
+    private function present(Buku $buku, array $favorites, Collection $authorCounts, array $flaggedBookIds = []): array
     {
         return [
             'id' => $buku->id,
@@ -65,7 +67,9 @@ class DashboardController extends Controller
             'cover' => $buku->cover ?? 'from-slate-700 via-slate-900 to-black',
             'cover_url' => $buku->cover_url,
             'inisial' => $buku->inisial ?? '',
+            'has_pdf' => filled($buku->pdf_file),
             'is_favorit' => in_array($buku->id, $favorites, true),
+            'is_flagged' => in_array($buku->id, $flaggedBookIds, true),
         ];
     }
 
@@ -73,12 +77,13 @@ class DashboardController extends Controller
      * @param  EloquentCollection<int, Buku>|Collection<int, Buku>  $books
      * @param  array<int, int>  $favorites
      * @param  Collection<string, int>  $authorCounts
+     * @param  array<int, int>  $flaggedBookIds
      * @return Collection<int, array<string, mixed>>
      */
-    private function presentMany(EloquentCollection|Collection $books, array $favorites, Collection $authorCounts): Collection
+    private function presentMany(EloquentCollection|Collection $books, array $favorites, Collection $authorCounts, array $flaggedBookIds = []): Collection
     {
         return collect($books)
-            ->map(fn (Buku $buku): array => $this->present($buku, $favorites, $authorCounts))
+            ->map(fn (Buku $buku): array => $this->present($buku, $favorites, $authorCounts, $flaggedBookIds))
             ->values();
     }
 
@@ -89,6 +94,10 @@ class DashboardController extends Controller
         $author = trim((string) $request->query('author', ''));
         $onlyFavorites = $request->boolean('favorites');
         $favorites = $request->session()->get('favorites', []);
+        $flaggedBookIds = BookFlag::query()
+            ->where('user_id', $request->user()->id)
+            ->pluck('buku_id')
+            ->all();
 
         $books = Buku::query()
             ->with($this->kategorisRelation())
@@ -111,10 +120,10 @@ class DashboardController extends Controller
             : $books->sortByDesc('populer')->take(5)->values();
 
         return view('dashboard.index', [
-            'books' => $this->presentMany($books, $favorites, $authorCounts),
-            'popular' => $this->presentMany($popular, $favorites, $authorCounts),
-            'newUploads' => $this->presentMany($books->sortByDesc('created_at')->take(10)->values(), $favorites, $authorCounts),
-            'random' => $this->presentMany($books->shuffle()->take(5)->values(), $favorites, $authorCounts),
+            'books' => $this->presentMany($books, $favorites, $authorCounts, $flaggedBookIds),
+            'popular' => $this->presentMany($popular, $favorites, $authorCounts, $flaggedBookIds),
+            'newUploads' => $this->presentMany($books->sortByDesc('created_at')->take(10)->values(), $favorites, $authorCounts, $flaggedBookIds),
+            'random' => $this->presentMany($books->shuffle()->take(5)->values(), $favorites, $authorCounts, $flaggedBookIds),
             'tags' => Kategori::query()->orderBy('nama_kategori')->pluck('nama_kategori'),
             'authors' => Buku::query()->orderBy('pengarang')->distinct()->pluck('pengarang'),
             'q' => $q,
@@ -131,6 +140,10 @@ class DashboardController extends Controller
 
         $favorites = $request->session()->get('favorites', []);
         $authorCounts = $this->authorBookCounts();
+        $flaggedBookIds = BookFlag::query()
+            ->where('user_id', $request->user()->id)
+            ->pluck('buku_id')
+            ->all();
 
         $newUploads = Buku::query()
             ->with($this->kategorisRelation())
@@ -146,8 +159,8 @@ class DashboardController extends Controller
             ->first();
 
         return view('dashboard.show', [
-            'book' => $this->present($buku, $favorites, $authorCounts),
-            'newUploads' => $this->presentMany($newUploads, $favorites, $authorCounts),
+            'book' => $this->present($buku, $favorites, $authorCounts, $flaggedBookIds),
+            'newUploads' => $this->presentMany($newUploads, $favorites, $authorCounts, $flaggedBookIds),
             'activeLoan' => $activeLoan,
             'q' => '',
         ]);
@@ -168,5 +181,23 @@ class DashboardController extends Controller
         $request->session()->put('favorites', $favorites);
 
         return back();
+    }
+
+    public function toggleFlag(Request $request, int $id): RedirectResponse
+    {
+        abort_unless(Buku::query()->whereKey($id)->exists(), 404);
+
+        $flag = BookFlag::query()->firstOrCreate([
+            'user_id' => $request->user()->id,
+            'buku_id' => $id,
+        ]);
+
+        if ($flag->wasRecentlyCreated) {
+            return back()->with('status', 'Buku ditandai sebagai konten bermasalah. Admin akan meninjaunya.');
+        }
+
+        $flag->delete();
+
+        return back()->with('status', 'Flag konten untuk buku ini sudah dihapus.');
     }
 }

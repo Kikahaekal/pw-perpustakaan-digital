@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 class BukuFactory extends Factory
 {
     /**
-     * Palet gradasi cover yang dipakai desain NEVERMORE.
+     * Palet gradasi cover yang dipakai desain BOOKLET.
      *
      * @var list<string>
      */

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
@@ -68,7 +69,8 @@ test('admin melihat statistik, grafik, dan riwayat unggahan', function () {
         ->assertSee('Tanggal Upload')
         ->assertSee('Action')
         ->assertSee('Buku Grafik Admin')
-        ->assertSee('Add New Book');
+        ->assertSee('Add New Book')
+        ->assertSee('PDF Buku');
 });
 
 test('admin mencari buku lewat form pencarian yang sama seperti user', function () {
@@ -108,6 +110,57 @@ test('admin bisa menambah buku baru lengkap dengan tag dan section', function ()
     expect($buku->kategoris()->pluck('nama_kategori')->sort()->values()->all())->toBe(['Horror', 'Misteri']);
 });
 
+test('submission token mencegah buku terupload dua kali', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $token = (string) Str::uuid();
+    $payload = [
+        'judul' => 'Buku Sekali Upload',
+        'pengarang' => 'Penulis',
+        '_submission_token' => $token,
+    ];
+
+    $this->actingAs($admin);
+
+    $this->post(route('admin.books.store'), $payload)
+        ->assertRedirect(route('admin.dashboard'));
+
+    $this->post(route('admin.books.store'), $payload)
+        ->assertRedirect(route('admin.dashboard'));
+
+    expect(Buku::query()->where('judul', 'Buku Sekali Upload')->count())->toBe(1);
+});
+
+test('admin bisa mengunggah dan mengganti file pdf buku', function () {
+    Storage::fake('local');
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin);
+
+    $this->post(route('admin.books.store'), [
+        'judul' => 'Buku PDF Admin',
+        'pengarang' => 'Penulis PDF',
+        'pdf_file' => UploadedFile::fake()->create('buku-lama.pdf', 100, 'application/pdf'),
+    ])->assertRedirect(route('admin.dashboard'));
+
+    $buku = Buku::query()->where('judul', 'Buku PDF Admin')->firstOrFail();
+    $oldPdf = $buku->pdf_file;
+
+    expect($oldPdf)->not->toBeNull();
+    Storage::disk('local')->assertExists($oldPdf);
+
+    $this->put(route('admin.books.update', $buku), [
+        'judul' => 'Buku PDF Admin',
+        'pengarang' => 'Penulis PDF',
+        'pdf_file' => UploadedFile::fake()->create('buku-baru.pdf', 100, 'application/pdf'),
+    ])->assertRedirect(route('admin.dashboard'));
+
+    $buku->refresh();
+
+    expect($buku->pdf_file)->not->toBe($oldPdf);
+    Storage::disk('local')->assertMissing($oldPdf);
+    Storage::disk('local')->assertExists($buku->pdf_file);
+});
+
 test('admin bisa mengubah buku dan mengunggah cover baru', function () {
     Storage::fake('public');
 
@@ -140,14 +193,19 @@ test('admin bisa mengubah buku dan mengunggah cover baru', function () {
     expect(Kategori::query()->where('nama_kategori', 'Fantasi')->exists())->toBeTrue();
 });
 
-test('admin bisa menghapus buku beserta cover dan kategorinya', function () {
+test('admin bisa menghapus buku beserta cover, pdf, dan kategorinya', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     $admin = User::factory()->create(['role' => 'admin']);
     $kategori = Kategori::factory()->create();
-    $buku = Buku::factory()->create(['cover_image' => 'covers/hapus.jpg']);
+    $buku = Buku::factory()->create([
+        'cover_image' => 'covers/hapus.jpg',
+        'pdf_file' => 'books/pdfs/hapus.pdf',
+    ]);
     $buku->kategoris()->attach($kategori);
     Storage::disk('public')->put('covers/hapus.jpg', 'dummy');
+    Storage::disk('local')->put('books/pdfs/hapus.pdf', 'dummy');
 
     $this->actingAs($admin);
 
@@ -158,6 +216,7 @@ test('admin bisa menghapus buku beserta cover dan kategorinya', function () {
     $this->assertDatabaseMissing('bukus', ['id' => $buku->id]);
     $this->assertDatabaseMissing('buku_kategoris', ['buku_id' => $buku->id]);
     Storage::disk('public')->assertMissing('covers/hapus.jpg');
+    Storage::disk('local')->assertMissing('books/pdfs/hapus.pdf');
 });
 
 test('buku dengan riwayat peminjaman tidak bisa dihapus', function () {

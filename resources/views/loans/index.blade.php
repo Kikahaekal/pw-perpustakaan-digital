@@ -1,6 +1,6 @@
-@extends('layouts.nevermore')
+@extends('layouts.booklet')
 
-@section('title', 'Peminjaman Saya — NEVERMORE')
+@section('title', 'Peminjaman Saya — BOOKLET')
 
 @section('content')
     @php

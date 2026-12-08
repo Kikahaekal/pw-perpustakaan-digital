@@ -7,6 +7,7 @@ use App\Models\Buku;
 use App\Models\Kategori;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -20,6 +21,14 @@ class BookController extends Controller
     {
         $validated = $request->validate($this->rules());
 
+        $submissionToken = (string) $request->input('_submission_token', '');
+
+        if ($submissionToken !== '' && ! Cache::add('admin-book-store:'.$submissionToken, true, now()->addMinutes(5))) {
+            return redirect()
+                ->route('admin.dashboard')
+                ->with('status', 'Permintaan upload ini sudah diproses.');
+        }
+
         $buku = DB::transaction(function () use ($request, $validated): Buku {
             $data = array_merge([
                 'penerbit' => 'Tidak diketahui',
@@ -30,6 +39,7 @@ class BookController extends Controller
             $data['inisial'] ??= $this->makeInitials($validated['judul']);
             $data['seksi'] = $validated['seksi'] ?? null;
             $data += $this->storeCover($request);
+            $data += $this->storePdf($request);
 
             $buku = Buku::query()->create($data);
             $buku->kategoris()->sync($this->syncTags($validated['tags'] ?? null));
@@ -64,6 +74,14 @@ class BookController extends Controller
                 }
             }
 
+            if ($request->hasFile('pdf_file')) {
+                $data = array_merge($data, $this->storePdf($request));
+
+                if ($buku->pdf_file) {
+                    Storage::disk('local')->delete($buku->pdf_file);
+                }
+            }
+
             $buku->update($data);
 
             if (array_key_exists('tags', $validated)) {
@@ -90,6 +108,10 @@ class BookController extends Controller
         DB::transaction(function () use ($buku): void {
             if ($buku->cover_image) {
                 Storage::disk('public')->delete($buku->cover_image);
+            }
+
+            if ($buku->pdf_file) {
+                Storage::disk('local')->delete($buku->pdf_file);
             }
 
             $buku->kategoris()->detach();
@@ -131,6 +153,20 @@ class BookController extends Controller
         }
 
         return ['cover_image' => $request->file('cover_image')->store('covers', 'public')];
+    }
+
+    /**
+     * Simpan file PDF buku ke disk privat agar hanya bisa diakses lewat route viewer.
+     *
+     * @return array<string, string>
+     */
+    private function storePdf(Request $request): array
+    {
+        if (! $request->hasFile('pdf_file')) {
+            return [];
+        }
+
+        return ['pdf_file' => $request->file('pdf_file')->store('books/pdfs', 'local')];
     }
 
     /**
@@ -176,6 +212,7 @@ class BookController extends Controller
             'tags' => ['nullable', 'string', 'max:1000'],
             'seksi' => ['nullable', 'string', Rule::in(array_keys(Buku::SEKSI_LABELS))],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'pdf_file' => ['nullable', 'file', 'mimes:pdf', 'max:1048576'],
             'penerbit' => ['nullable', 'string', 'max:255'],
             'isbn' => ['nullable', 'string', 'max:255'],
             'tahun_terbit' => ['nullable', 'integer', 'min:0', 'max:'.now()->year],

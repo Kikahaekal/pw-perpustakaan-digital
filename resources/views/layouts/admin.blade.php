@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Admin — NEVERMORE')</title>
+    <title>@yield('title', 'Admin — BOOKLET')</title>
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else
@@ -74,6 +74,7 @@
             const mode = document.getElementById('bookFormMode');
             const bookId = document.getElementById('bookFormId');
             const fileName = document.getElementById('coverFileName');
+            const pdfFileName = document.getElementById('pdfFileName');
             const updateUrlTemplate = modal.dataset.updateUrl;
             const deleteForm = document.getElementById('deleteBookForm');
             const deleteUrlTemplate = deleteForm.dataset.deleteUrl;
@@ -90,6 +91,7 @@
             function openModal(book = null) {
                 form.reset();
                 fileName.textContent = 'No file chosen';
+                pdfFileName.textContent = 'No file chosen';
 
                 if (book) {
                     title.textContent = 'EDIT BOOK';
@@ -102,6 +104,9 @@
                     deleteForm.classList.remove('hidden');
                     if (book.cover_image) {
                         fileName.textContent = book.cover_image.split('/').pop();
+                    }
+                    if (book.pdf_file) {
+                        pdfFileName.textContent = book.pdf_file.split('/').pop();
                     }
                 } else {
                     title.textContent = 'ADD NEW BOOK';
@@ -151,6 +156,39 @@
 
             form.elements.namedItem('cover_image')?.addEventListener('change', (event) => {
                 fileName.textContent = event.target.files[0]?.name ?? 'No file chosen';
+            });
+
+            form.elements.namedItem('pdf_file')?.addEventListener('change', (event) => {
+                pdfFileName.textContent = event.target.files[0]?.name ?? 'No file chosen';
+            });
+
+            let isSubmitting = false;
+
+            form.addEventListener('submit', (event) => {
+                if (isSubmitting) {
+                    event.preventDefault();
+                    return;
+                }
+
+                isSubmitting = true;
+
+                const submitButton = document.getElementById('bookSubmitButton');
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'MENYIMPAN...';
+                    submitButton.classList.add('cursor-wait', 'opacity-70');
+                }
+            });
+
+            window.addEventListener('pageshow', () => {
+                isSubmitting = false;
+
+                const submitButton = document.getElementById('bookSubmitButton');
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'SAVE';
+                    submitButton.classList.remove('cursor-wait', 'opacity-70');
+                }
             });
 
             const oldInput = document.getElementById('oldInput');

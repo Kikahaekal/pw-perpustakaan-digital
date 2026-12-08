@@ -31,7 +31,7 @@ class ReportController extends Controller
         $data = $this->reportData($request);
         $rows = [
             ['LAPORAN PEMINJAMAN & TUNGGAKAN'],
-            ['Perpustakaan Digital NEVERMORE'],
+            ['Perpustakaan Digital BOOKLET'],
             ['Dicetak', now()->format('d/m/Y H:i')],
             [],
             ['No', 'Peminjam', 'Email', 'Buku', 'Tanggal Pinjam', 'Tenggat', 'Tanggal Kembali', 'Status', 'Terlambat (hari)', 'Denda (Rp)'],

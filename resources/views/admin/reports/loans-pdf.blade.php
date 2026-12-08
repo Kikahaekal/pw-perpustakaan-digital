@@ -108,7 +108,7 @@
 </head>
 <body>
     <h1>Laporan Peminjaman & Tunggakan</h1>
-    <p class="subtitle">Perpustakaan Digital NEVERMORE</p>
+    <p class="subtitle">Perpustakaan Digital BOOKLET</p>
 
     <div class="meta">
         Dicetak: {{ now()->format('d/m/Y H:i') }}

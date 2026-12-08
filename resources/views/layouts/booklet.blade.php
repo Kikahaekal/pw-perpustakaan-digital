@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'NEVERMORE — Perpustakaan Digital')</title>
+    <title>@yield('title', 'BOOKLET — Perpustakaan Digital')</title>
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else
@@ -14,7 +14,7 @@
     {{-- ===== Header: logo + search + hamburger (sesuai Figma) ===== --}}
     <header class="bg-[#161c44]">
         <div class="flex items-center gap-3 px-3 py-3 md:gap-6 md:px-8">
-            <a href="{{ route('dashboard') }}" class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#d7dcf0]" title="NEVERMORE Home">
+            <a href="{{ route('dashboard') }}" class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#d7dcf0]" title="BOOKLET Home">
                 <svg viewBox="0 0 48 48" class="h-9 w-9" fill="none" stroke="#2743a6" stroke-width="3">
                     <path d="M8 10c5-2.5 10-2.5 14 1v26c-4-3.5-9-3.5-14-1V10z" fill="#fff"/>
                     <path d="M40 10c-5-2.5-10-2.5-14 1v26c4-3.5 9-3.5 14-1V10z" fill="#fff"/>

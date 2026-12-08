@@ -10,8 +10,11 @@ beforeEach(function () {
     $this->seed();
 });
 
-test('halaman login tampil ala NEVERMORE', function () {
-    $this->get(route('login'))->assertOk()->assertSee('NEVERMORE');
+test('halaman login tampil ala BOOKLET', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('BOOKLET')
+        ->assertDontSee('Reset Password');
 });
 
 test('halaman register tampil 4 input sesuai figma', function () {
@@ -20,15 +23,15 @@ test('halaman register tampil 4 input sesuai figma', function () {
         ->assertSee('Email');
 });
 
-test('halaman lupa password tampil', function () {
-    $this->get(route('password.request'))->assertOk()->assertSee('Send Reset Link');
+test('halaman reset password sudah dihapus', function () {
+    $this->get('/forgot-password')->assertNotFound();
 });
 
 test('tamu diarahkan ke login saat buka dashboard', function () {
     $this->get(route('dashboard'))->assertRedirect(route('login'));
 });
 
-test('user bisa register lalu melihat dashboard NEVERMORE', function () {
+test('user bisa register lalu melihat dashboard BOOKLET', function () {
     $this->post(route('register'), [
         'fullname' => 'Anggota Test',
         'email' => 'anggota@test.com',
